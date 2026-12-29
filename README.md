@@ -28,6 +28,7 @@ Each file is `<code>.dict`; `index.json` lists them.
 | Japanese | [ja.dict](ja.dict) | 8.0 MB |
 | Korean | [ko.dict](ko.dict) | 4.1 MB |
 | Latin | [la.dict](la.dict) | 13.5 MB |
+| Norwegian Bokmål | [nb.dict](nb.dict) | 1.9 MB |
 | Persian | [fa.dict](fa.dict) | 1.0 MB |
 | Polish | [pl.dict](pl.dict) | 9.7 MB |
 | Portuguese | [pt.dict](pt.dict) | 6.7 MB |

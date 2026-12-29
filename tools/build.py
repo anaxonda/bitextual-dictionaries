@@ -54,6 +54,7 @@ import sys
 import tempfile
 import time
 import unicodedata
+import urllib.parse
 import urllib.request
 import zlib
 
@@ -66,6 +67,7 @@ CODES = {
     "Romanian": "ro", "Russian": "ru", "Spanish": "es", "Swedish": "sv",
     "Turkish": "tr", "Ukrainian": "uk", "Vietnamese": "vi",
     "Ancient Greek": "grc", "English": "en",
+    "Norwegian Bokmål": "nb",
 }
 KINDS = {
     "adj": "Adjective", "adv": "Adverb", "conj": "Conjunction",
@@ -91,7 +93,7 @@ MOST = 220
 # languages whose nouns have a gender, and how a heading marks it
 GENDERED = {
     "ar", "ca", "cs", "da", "de", "el", "es", "fr", "grc", "he", "hi", "it",
-    "la", "nl", "pl", "pt", "ro", "ru", "sv", "uk",
+    "la", "nb", "nl", "pl", "pt", "ro", "ru", "sv", "uk",
 }
 GENDERS = {"m": "masculine", "f": "feminine", "n": "neuter", "c": "common"}
 
@@ -217,12 +219,16 @@ def spellings(word, code):
     return [word.translate({0x451: 0x435, 0x401: 0x415})] if code == "ru" and re.search("[ёЁ]", word) else []
 
 
+# languages whose forms stand in the heading ("troll n (definite singular trollet, …)"), not in a table
+HEADED = {"nb"}
+
+
 def table(entry, code):
     """The forms in the entry's tables. What each is isn't kept: the
     extract mislabels some (Turkish sattı as a second person)."""
     for form in entry.get("forms", []):
         text, tags = form.get("form", ""), form.get("tags", [])
-        if (not form.get("source") or not text or text == entry["word"]
+        if (not (form.get("source") or code in HEADED) or not text or text == entry["word"]
                 or len(text) > 40 or " " in text or text in "-–—"
                 or NOT_FORMS.intersection(tags)):
             continue
@@ -348,8 +354,8 @@ def listing(entry, code, forms, least):
 
 
 def entries(name, most):
-    url = (f"https://kaikki.org/dictionary/{name.replace(' ', '%20')}/"
-           f"kaikki.org-dictionary-{name.replace(' ', '')}.jsonl")
+    url = (f"https://kaikki.org/dictionary/{urllib.parse.quote(name)}/"
+           f"kaikki.org-dictionary-{urllib.parse.quote(name.replace(' ', ''))}.jsonl")
     request = urllib.request.Request(url, headers={
         "User-Agent": "bitextual-dictionary/1.0", "Accept-Encoding": "gzip"})
     start = time.time()
